@@ -1,0 +1,29 @@
+id: etudiant
+nom_produit: "Pilotage Financier — Étudiant"
+langue: fr
+devise: "€"
+theme: defaut
+annee_demo: 2026
+modules: [parameters, data_model, budgets, dashboard, analysis_12m, readme]
+
+categories_depenses: [Logement, Alimentation, Transport, Santé, Loisirs, Abonnements, Épargne, Divers]
+categories_revenus:  ["Salaire / Alternance", "Bourse / Aide", Freelance, "Aide familiale", Autre]
+comptes:             ["Compte courant", Espèces, Carte, Épargne]
+
+budgets_defaut:
+  Logement: 450
+  Alimentation: 200
+  Transport: 80
+  Santé: 30
+  Loisirs: 70
+  Abonnements: 30
+  Épargne: 100
+  Divers: 35
+
+horizon_prevision: 3       # mois de prévision (TREND) dans Analyse 12 mois
+mois_selection_defaut: 5   # mois pré-sélectionné à l'ouverture du tableau de bord
+
+options:
+  separer_epargne_des_depenses: false   # voir BRIEF §7 — non utilisé par cette variante
+  module_tva: false
+  module_partage: false
