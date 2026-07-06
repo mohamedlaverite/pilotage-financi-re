@@ -6,6 +6,7 @@
 #  calculées — utiliser des références relatives (voir BRIEF §12).
 # ============================================================
 from openpyxl.worksheet.table import Table, TableStyleInfo
+from openpyxl.utils import get_column_letter
 from core.styles import S, add_list_validation
 import seed_data
 
@@ -66,6 +67,8 @@ def build(wb, theme, cfg, ctx):
     t.column_dimensions["H"].hidden = True
     t.freeze_panes = "A4"
 
+    _build_quick_entry(t, theme, ctx)
+
     ctx["tx_sheet"] = TITLE
     ctx["tx"] = {
         "montant": "tblTx[Montant]",
@@ -74,3 +77,56 @@ def build(wb, theme, cfg, ctx):
         "cle_mois": "tblTx[CléMois]",
     }
     return t
+
+
+QE_COLS = ["Date", "Type", "Catégorie", "Description", "Montant", "Compte", "Récurrent"]
+QE_FIRST_COL = 10  # colonne J — à droite de la table, ne touche jamais à A:H
+
+
+def _build_quick_entry(t, theme, ctx):
+    """Bloc de saisie rapide : une ligne de cellules avec les mêmes listes
+    déroulantes que tblTx, dans le même ordre de colonnes. L'utilisateur la
+    remplit puis copie/colle (Ctrl+C / Ctrl+V) dans la première ligne vide du
+    tableau — fonctionne identiquement sous Excel, Google Sheets, LibreOffice
+    (pas de macro)."""
+    last_col = QE_FIRST_COL + len(QE_COLS) - 1
+    first_letter = get_column_letter(QE_FIRST_COL)
+    last_letter = get_column_letter(last_col)
+
+    S(theme, t.cell(1, QE_FIRST_COL), b=True, sz=16, col=theme.white, fill=theme.teal)
+    t.cell(1, QE_FIRST_COL, value="  Saisie rapide")
+    t.merge_cells(start_row=1, start_column=QE_FIRST_COL, end_row=1, end_column=last_col)
+
+    S(theme, t.cell(2, QE_FIRST_COL), it=True, col=theme.grey, sz=10, wrap=True)
+    t.cell(2, QE_FIRST_COL, value="Remplissez la ligne ci-dessous, sélectionnez-la (Ctrl+C) puis "
+                                   "collez-la (Ctrl+V) dans la 1ère ligne vide du tableau à gauche.")
+    t.merge_cells(start_row=2, start_column=QE_FIRST_COL, end_row=2, end_column=last_col)
+    t.row_dimensions[2].height = 28
+
+    header_row, input_row = 3, 4
+    for k, h in enumerate(QE_COLS):
+        col = QE_FIRST_COL + k
+        S(theme, t.cell(header_row, col, value=h), b=True, col=theme.white, fill=theme.ink, al="center")
+
+    date_cell = t.cell(input_row, QE_FIRST_COL, value="=TODAY()")
+    S(theme, date_cell, fill=theme.input, bd=True, al="center", nf="DD/MM/YYYY")
+    desc_cells = {
+        QE_FIRST_COL + 1: ("type", '"Revenu,Dépense"'),
+        QE_FIRST_COL + 2: ("categorie", f"={ctx['ranges']['cat_union']}"),
+        QE_FIRST_COL + 5: ("compte", f"={ctx['ranges']['acc']}"),
+        QE_FIRST_COL + 6: ("recurrent", '"Oui,Non"'),
+    }
+    for col in range(QE_FIRST_COL + 1, last_col + 1):
+        c = t.cell(input_row, col)
+        nf = theme.eur2 if col == QE_FIRST_COL + 4 else None
+        S(theme, c, fill=theme.input, bd=True, al="right" if nf else "left", nf=nf)
+        if col in desc_cells:
+            _, formula1 = desc_cells[col]
+            add_list_validation(t, c.coordinate, formula1)
+    t.row_dimensions[input_row].height = 22
+
+    for k in range(len(QE_COLS)):
+        col_letter = get_column_letter(QE_FIRST_COL + k)
+        t.column_dimensions[col_letter].width = [12, 11, 20, 26, 14, 15, 12][k]
+
+    ctx["quick_entry_range"] = f"{first_letter}{input_row}:{last_letter}{input_row}"

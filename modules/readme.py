@@ -12,7 +12,9 @@ def _steps(cfg):
     return [
         ("1. Saisir vos transactions",
          "Onglet « Transactions » : une ligne par mouvement (revenu ou dépense). Tout part de là — "
-         "c'est l'unique endroit où vous tapez des données."),
+         "c'est l'unique endroit où vous tapez des données. Le bloc « Saisie rapide » à droite du "
+         "tableau permet de remplir une ligne avec les mêmes listes déroulantes puis de la copier-coller "
+         "dans la première ligne vide."),
         ("2. Définir vos budgets",
          "Onglet « Budgets » : un montant mensuel par catégorie. Le suivi budgétaire du tableau de bord "
          "s'y réfère automatiquement."),
@@ -24,6 +26,11 @@ def _steps(cfg):
          "par tendance linéaire."),
         ("5. Personnaliser",
          "Onglet « Paramètres » : catégories et comptes. Tout le classeur suit."),
+        ("6. (Excel uniquement) Formulaire de saisie natif",
+         "Pour une saisie encore plus rapide sous Excel : sélectionnez une cellule du tableau "
+         "Transactions, puis Fichier > Options > Barre d'outils Accès rapide > liste « Toutes les "
+         "commandes » > « Formulaire... » > Ajouter > OK. Le bouton ouvre une fenêtre de saisie "
+         "champ par champ qui ajoute directement la ligne dans le tableau."),
     ]
 
 
@@ -41,7 +48,7 @@ def build(wb, theme, cfg, ctx):
         g.merge_cells(start_row=r, start_column=1, end_row=r, end_column=6)
         S(theme, g.cell(r + 1, 1, value=de), sz=11, wrap=True)
         g.merge_cells(start_row=r + 1, start_column=1, end_row=r + 1, end_column=6)
-        g.row_dimensions[r + 1].height = 32
+        g.row_dimensions[r + 1].height = 46
         r += 3
 
     footer = ("Aucune macro. Fonctionne dans Excel 2016+, Microsoft 365 et Google Sheets. "
